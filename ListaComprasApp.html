@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lista de Compras</title>
+  <style>
+    :root {
+      --primary-color: #0077ff;
+      --primary-hover: #0056b3;
+      --danger-color: #ff3b30;
+      --danger-hover: #d32f2f;
+      --success-color: #28a745;
+      --warning-color: #ff6038;
+      --background: #f2f2f7;
+      --card-bg: #fff;
+      --text-color: #333;
+      --text-light: #666;
+      --border-radius: 16px;
+      --shadow: 0 4px 10px rgba(0,0,0,0.1);
+      --shadow-small: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Segoe UI", Roboto, sans-serif;
+      max-width: 100%;
+      margin: 0 auto;
+      background: var(--background);
+      padding: 16px;
+      color: var(--text-color);
+      line-height: 1.5;
+    }
+
+    h1, h2 {
+      text-align: center;
+      color: #222;
+      margin-top: 0;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      padding: 1rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    input {
+      padding: 0.75rem;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      font-size: 1rem;
+      width: 100%;
+       /* Adicione estas linhas para a sombra */
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    /* Efeito quando o input está em foco */
+    input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 2px 8px rgba(0, 119, 255, 0.2);
+    }
+
+    button {
+      padding: 0.875rem;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary-color);
+      color: white;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+      width: 100%;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    ul.itens {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    ul.itens li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid #eee;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    ul.itens li span {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    ul.itens li button {
+      background: var(--danger-color);
+      width: auto;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      flex-shrink: 0;
+    }
+
+    ul.itens li button:hover {
+      background: var(--danger-hover);
+    }
+
+    .totais {
+      font-weight: bold;
+      margin-top: 0.75rem;
+      text-align: right;
+      padding-top: 0.75rem;
+      border-top: 1px solid #eee;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    .saved-lists ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .saved-lists li {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 0.75rem;
+      margin-bottom: 0.625rem;
+      box-shadow: var(--shadow-small);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .saved-lists .list-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .saved-lists .view-btn {
+      background: var(--success-color);
+      width: auto;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      flex-shrink: 0;
+    }
+
+    .saved-lists .remove-btn {
+      background: var(--warning-color);
+      width: auto;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      flex-shrink: 0;
+    }
+
+    .saved-lists span {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-light);
+      padding: 1.5rem 0;
+      font-style: italic;
+    }
+
+    /* Media Queries para responsividade */
+    @media (min-width: 480px) {
+      body {
+        padding: 20px;
+        max-width: 420px;
+      }
+      
+      h1 {
+        font-size: 1.75rem;
+      }
+      
+      h2 {
+        font-size: 1.5rem;
+      }
+      
+      .card {
+        padding: 1.25rem;
+        margin-bottom: 1.5rem;
+      }
+      
+      form {
+        gap: 1rem;
+      }
+      
+      input, button {
+        padding: 1rem;
+      }
+      
+      ul.itens li {
+        padding: 1rem 0;
+      }
+      
+      .totais, .controls {
+        margin-top: 1rem;
+      }
+    }
+
+    @media (min-width: 768px) {
+      body {
+        max-width: 600px;
+        padding: 24px;
+      }
+      
+      .card {
+        padding: 1.5rem;
+      }
+      
+      .form-row {
+        display: flex;
+        gap: 1rem;
+      }
+      
+      .form-row input {
+        flex: 1;
+      }
+      
+      ul.itens li {
+        flex-wrap: nowrap;
+      }
+      
+      .saved-lists li {
+        flex-wrap: nowrap;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      body {
+        max-width: 800px;
+      }
+      
+      .container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+      }
+      
+      .card:first-child {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>🛒 Lista de Compras</h1>
+
+  <div class="container">
+    <div class="card">
+      <form id="form">
+        <div class="form-row">
+          <input type="text" id="nome" placeholder="Nome do item" required>
+          <input type="number" id="quantidade" placeholder="Quantidade" min="1" required>
+        </div>
+        <input type="number" id="preco" placeholder="Preço (R$)" step="0.01" required>
+        <button type="submit">Adicionar Item</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Itens</h2>
+      <ul class="itens" id="lista"></ul>
+      <div class="totais">
+        Total de Itens: <span id="totalItens">0</span><br>
+        Valor Total: R$ <span id="valorTotal">0.00</span>
+      </div>
+      <div class="controls">
+        <input type="date" id="dataCompra" required>
+        <button onclick="salvarLista()">💾 Salvar Lista</button>
+      </div>
+    </div>
+
+    <div class="card saved-lists">
+      <h2>Listas Salvas</h2>
+      <ul id="listasSalvas"></ul>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('form');
+    const lista = document.getElementById('lista');
+    const totalItens = document.getElementById('totalItens');
+    const valorTotal = document.getElementById('valorTotal');
+    const listasSalvasEl = document.getElementById('listasSalvas');
+
+    let compras = JSON.parse(localStorage.getItem('comprasTemp')) || [];
+    let listasSalvas = JSON.parse(localStorage.getItem('listasSalvas')) || {};
+
+    function atualizarTabela() {
+      lista.innerHTML = '';
+      let somaQtd = 0;
+      let somaValor = 0;
+
+      if (compras.length === 0) {
+        const li = document.createElement('li');
+        li.innerHTML = '<div class="empty-state">Nenhum item adicionado ainda</div>';
+        lista.appendChild(li);
+      } else {
+        compras.forEach((item, index) => {
+          const li = document.createElement('li');
+          li.innerHTML = `
+            <span>${item.nome} (${item.quantidade}x R$${item.preco.toFixed(2)})</span>
+            <strong>R$ ${(item.quantidade * item.preco).toFixed(2)}</strong>
+            <button onclick="removerItem(${index})">❌</button>
+          `;
+          lista.appendChild(li);
+
+          somaQtd += item.quantidade;
+          somaValor += item.quantidade * item.preco;
+        });
+      }
+
+      totalItens.textContent = somaQtd;
+      valorTotal.textContent = somaValor.toFixed(2);
+
+      localStorage.setItem('comprasTemp', JSON.stringify(compras));
+    }
+
+    function atualizarListasSalvas() {
+      listasSalvasEl.innerHTML = '';
+      
+      if (Object.keys(listasSalvas).length === 0) {
+        const li = document.createElement('li');
+        li.innerHTML = '<div class="empty-state">Nenhuma lista salva ainda</div>';
+        listasSalvasEl.appendChild(li);
+      } else {
+        for (const data in listasSalvas) {
+          const li = document.createElement('li');
+          li.innerHTML = `
+            <span>📅 ${data} - ${listasSalvas[data].length} itens</span>
+            <div class="list-actions">
+              <button class="view-btn" onclick="carregarLista('${data}')">🔍 Ver</button>
+              <button class="remove-btn" onclick="removerLista('${data}')">🗑️ Remover</button>
+            </div>
+          `;
+          listasSalvasEl.appendChild(li);
+        }
+      }
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nome = document.getElementById('nome').value.trim();
+      const quantidade = parseInt(document.getElementById('quantidade').value);
+      const preco = parseFloat(document.getElementById('preco').value);
+
+      if (nome && quantidade > 0 && preco >= 0) {
+        compras.push({ nome, quantidade, preco });
+        atualizarTabela();
+        form.reset();
+      }
+    });
+
+    function removerItem(index) {
+      if (confirm("Tem certeza que deseja remover este item?")) {
+        compras.splice(index, 1);
+        atualizarTabela();
+      }
+    }
+
+    function salvarLista() {
+      const dataCompra = document.getElementById('dataCompra').value;
+      if (!dataCompra) {
+        alert("Escolha uma data para salvar a lista!");
+        return;
+      }
+      if (compras.length === 0) {
+        alert("Adicione itens antes de salvar!");
+        return;
+      }
+      
+      listasSalvas[dataCompra] = [...compras];
+      localStorage.setItem('listasSalvas', JSON.stringify(listasSalvas));
+      compras = [];
+      localStorage.removeItem('comprasTemp');
+      atualizarTabela();
+      atualizarListasSalvas();
+      alert(`Lista salva com sucesso para a data ${dataCompra}!`);
+    }
+
+    function carregarLista(data) {
+      if (compras.length > 0 && !confirm("Você tem itens não salvos na lista atual. Deseja substituí-los?")) {
+        return;
+      }
+      
+      compras = [...listasSalvas[data]];
+      atualizarTabela();
+      alert(`Lista de ${data} carregada com sucesso!`);
+    }
+
+    function removerLista(data) {
+      if (confirm(`Tem certeza que deseja remover a lista de ${data}?`)) {
+        delete listasSalvas[data];
+        localStorage.setItem('listasSalvas', JSON.stringify(listasSalvas));
+        atualizarListasSalvas();
+        alert(`Lista de ${data} removida com sucesso!`);
+      }
+    }
+
+    // Inicialização
+    atualizarTabela();
+    atualizarListasSalvas();
+  </script>
+</body>
+</html>
